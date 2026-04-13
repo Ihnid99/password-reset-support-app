@@ -1,34 +1,40 @@
-body {
-  font-family: Arial;
-  background: #f4f4f4;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100vh;
+const form = document.getElementById("resetForm");
+const responseDiv = document.getElementById("response");
+
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const email = document.getElementById("email").value;
+
+  if (!validateEmail(email)) {
+    showResponse("Invalid email format ❌", "error");
+    return;
+  }
+
+  const ticket = createTicket(email);
+  const reply = handlePasswordReset(ticket);
+
+  showResponse(reply, "success");
+});
+
+function validateEmail(email) {
+  return email.includes("@") && email.includes(".");
 }
 
-.container {
-  background: white;
-  padding: 20px;
-  border-radius: 10px;
-  width: 300px;
-  text-align: center;
+function createTicket(email) {
+  return {
+    id: Math.floor(Math.random() * 10000),
+    email: email,
+    status: "open"
+  };
 }
 
-input {
-  width: 100%;
-  padding: 10px;
-  margin: 10px 0;
+function handlePasswordReset(ticket) {
+  ticket.status = "closed";
+  return `✅ Ticket #${ticket.id}: Password reset link sent to ${ticket.email}`;
 }
 
-button {
-  padding: 10px;
-  width: 100%;
-  background: #007BFF;
-  color: white;
-  border: none;
-}
-
-#response {
-  margin-top: 15px;
+function showResponse(message, type) {
+  responseDiv.innerText = message;
+  responseDiv.style.color = type === "error" ? "red" : "green";
 }
